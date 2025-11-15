@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGPA Calculator</title>
+    <style>
+
+        body{
+    font-family: Arial, sans-serif;
+    background-color:gray;
+       }
+     #calculator {
+    width: 50%;
+    margin: auto;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    background-color:#00FFFF;
+      }
+    table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+     }
+    th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: left;
+  }
+
+
+    </style>
+</head>
+<body>
+<div id="calculator">
+    <h2>CGPA Calculator</h2>
+    <form id="cgpaForm">
+        <label for="subject">Subject:</label>
+        <input type="text" id="subject" required>
+        <label for="grade">Grade:</label>
+        <select id="grade">
+            <option value="O">O</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="F">F</option>
+        </select>
+        <label for="credit">Credit:</label>
+        <input type="number" id="credit" min="1" required>
+        <button type="button" onclick="addSubject()">Add Subject</button>
+    </form>
+    <h3>Subjects</h3>
+    <table id="subjectTable">
+        <thead>
+        <tr>
+            <th>Subject</th>
+            <th>Grade</th>
+            <th>Credit</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody id="subjectList"></tbody>
+    </table>
+    <h3>CGPA: <span id="cgpa">0.00</span></h3>
+    <button type="button" onclick="calculateCGPA()">Calculate CGPA</button>
+</div>
+<script>
+    async function addSubject() {
+    const subject = document.getElementById('subject').value;
+    const grade = document.getElementById('grade').value;
+    const credit = document.getElementById('credit').value;
+
+    const response = await fetch('/api/subjects', {
+    method: 'POST',
+    headers: {
+    'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ name: subject, grade: grade, credit: parseInt(credit) })
+    });
+
+    if (response.ok) {
+    loadSubjects();
+    }
+    }
+
+    async function loadSubjects() {
+    const response = await fetch('/api/subjects');
+    const subjects = await response.json();
+    const subjectList = document.getElementById('subjectList');
+    subjectList.innerHTML = '';
+    subjects.forEach(subject => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+    <td>${subject.name}</td>
+    <td>${subject.grade}</td>
+    <td>${subject.credit}</td>
+    <td><button onclick="deleteSubject(${subject.id})">Delete</button></td>
+    `;
+    subjectList.appendChild(row);
+    });
+    }
+
+    async function deleteSubject(id) {
+    const response = await fetch(`/api/subjects/${id}`, {
+    method: 'DELETE'
+    });
+
+    if (response.ok) {
+    loadSubjects();
+    }
+    }
+
+    async function calculateCGPA() {
+    const response = await fetch('/api/subjects/cgpa');
+    const cgpa = await response.json();
+    document.getElementById('cgpa').innerText = cgpa.toFixed(2);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadSubjects);
+
+
+</script>
+</body>
+</html>
